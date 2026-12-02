@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reira Cake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Cairo:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky slim nav, short hero with lace-framed swan, bento grid of cakes, order helper that writes your message for you. */
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --ink: #2E2030;
+  --muted: #5E5265;
+  --accent: #83587F;
+  --on-accent: #FFFFFF;
+  --blue: #A2BECC;
+  --lilac: #CDBFDD;
+  --frost: #E4EDF2;
+  --on-tile: #2E2030;
+  --line: #E3DCE8;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-script: "Pinyon Script", "Snell Roundhand", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17121A; --surface: #211A26; --ink: #F3EDF5; --muted: #BFB3C6;
+    --accent: #D6B2D2; --on-accent: #2A1B2A;
+    --blue: #3C5262; --lilac: #4A3A58; --frost: #2A3640; --on-tile: #F3EDF5; --line: #35293B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17121A; --surface: #211A26; --ink: #F3EDF5; --muted: #BFB3C6;
+  --accent: #D6B2D2; --on-accent: #2A1B2A;
+  --blue: #3C5262; --lilac: #4A3A58; --frost: #2A3640; --on-tile: #F3EDF5; --line: #35293B;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+.wrap {
+  width: 100%; max-width: 1152px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.logo { text-decoration: none; display: flex; align-items: baseline; gap: 8px; color: var(--accent); }
+.logo b { font-family: var(--font-script); font-weight: 400; font-size: 40px; line-height: 1; }
+.logo span { font-size: 11px; font-weight: 700; letter-spacing: 0.3em; }
+.links { display: flex; align-items: center; gap: 4px; }
+.links a { text-decoration: none; font-weight: 500; padding: 10px 14px; border-radius: 999px; }
+.links a:hover { background: var(--frost); }
+.links .pill { background: var(--accent); color: var(--on-accent); font-weight: 700; margin-inline-start: 6px; }
+.links .pill:hover { background: var(--accent); filter: brightness(1.08); }
+@media (max-width: 640px) { .links a:not(.pill) { display: none; } }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 0 26px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 2px solid var(--accent); transition: transform .15s ease, filter .15s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-ghost { background: transparent; color: var(--accent); }
+
+/* hero */
+.hero { padding-block: 56px 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px; align-items: center; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-size: clamp(2.7rem, 7.5vw, 4.9rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; margin-block: 14px 18px; }
+.hero h1 em { font-family: var(--font-script); font-style: normal; font-weight: 400; color: var(--accent); font-size: 1.15em; letter-spacing: 0; }
+.hero p.lead { font-size: 1.2rem; color: var(--muted); max-width: 30em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.emblem { background: var(--blue); border-radius: 36px; padding: 28px; display: flex; justify-content: center; }
+.emblem svg { width: 100%; max-width: 300px; height: auto; display: block; }
+.e-dots { fill: none; stroke: var(--surface); stroke-width: 9; stroke-dasharray: 0 13; stroke-linecap: round; }
+.e-ring { fill: none; stroke: var(--surface); stroke-width: 2; }
+.e-in { fill: var(--frost); }
+.e-swan { color: var(--accent); }
+
+/* sections */
+section { padding-block: 64px; }
+.head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+.head h2 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.02em; line-height: 1.1; }
+.head p { color: var(--muted); max-width: 34em; }
+
+/* bento */
+.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.tile { border-radius: 28px; padding: 28px; min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; color: var(--on-tile); transition: transform .2s ease; }
+.tile:hover { transform: translateY(-3px); }
+.tile svg { width: 52px; height: 52px; }
+.tile h3 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.01em; margin-bottom: 6px; }
+.tile p { opacity: 0.88; max-width: 26em; }
+.t1 { grid-column: span 4; background: var(--blue); }
+.t3 { grid-column: span 2; background: var(--frost); }
+.t4 { grid-column: span 6; background: var(--accent); color: var(--on-accent); }
+@media (max-width: 760px) { .tile { grid-column: span 6; min-height: 190px; } }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.steps .n { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.steps h3 { font-size: 1.2rem; }
+.steps p { color: var(--muted); }
+
+/* order */
+.order { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px; align-items: start; }
+.contact { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.contact div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; }
+.contact small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.contact span { font-weight: 700; font-size: 1.1rem; user-select: all; overflow-wrap: anywhere; }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend, label.l { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0; margin-bottom: 8px; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+.chips label { padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line); font-weight: 500; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.chips label:hover { border-color: var(--accent); }
+.chips input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.chips input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+input[type="date"], input[type="text"], textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0;
+}
+input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+textarea { resize: vertical; min-height: 84px; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; }
+#preview { min-height: 110px; color: var(--muted); }
+.status { min-height: 1.4em; font-weight: 500; color: var(--accent); }
+
+input[type="file"] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 2px dashed var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.thumb { display: block; max-width: 100%; max-height: 180px; border-radius: 14px; margin-top: 10px; object-fit: cover; }
+.hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
+.pay { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.pay li { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 12px 22px; font-weight: 700; }
+footer { border-top: 1px solid var(--line); padding-block: 32px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn, .tile { transition: none; }
+  .btn:hover, .tile:hover { transform: none; }
+}
+
+/* language switch + Arabic (RTL) */
+.lang { font: inherit; font-weight: 700; color: var(--accent); background: transparent; border: 2px solid var(--accent); border-radius: 999px; min-height: 40px; padding: 0 16px; cursor: pointer; margin-inline-start: 6px; }
+.logo { direction: ltr; }
+.contact span { unicode-bidi: isolate; }
+html[lang="ar"] body { font-family: "Cairo", var(--font-body); }
+html[lang="ar"] .eyebrow, html[lang="ar"] legend, html[lang="ar"] label.l, html[lang="ar"] .contact small, html[lang="ar"] .hero h1, html[lang="ar"] .head h2, html[lang="ar"] .tile h3 { letter-spacing: 0; text-transform: none; }
+html[lang="ar"] .hero h1 { line-height: 1.3; }
+html[lang="ar"] .hero h1 em { font-family: "Cairo", var(--font-body); font-size: 1em; font-weight: 700; }
+html[lang="ar"] .links a, html[lang="ar"] .btn, html[lang="ar"] .lang { font-family: "Cairo", var(--font-body); }
+
+/* menu */
+.menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.mcol { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 28px; }
+.mcol.wide { grid-column: 1 / -1; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.mcol h3 { font-size: 1.5rem; line-height: 1.15; margin-bottom: 6px; }
+.mnote { color: var(--muted); margin-bottom: 14px; }
+.mcol.wide .mnote { color: inherit; opacity: 0.92; margin-bottom: 0; max-width: 34em; }
+.mlist { list-style: none; margin: 0; padding: 0; }
+.mlist li { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); font-weight: 500; }
+.mlist .dots { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-4px); min-width: 12px; }
+.mlist .mp { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.mlist .mp.ask { font-weight: 500; font-size: 0.92rem; color: var(--muted); }
+.contact a { text-decoration: none; }
+.work { margin-top: 36px; }
+.work h3 { font-size: 1.4rem; }
+.work p { color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Reira Cake home"><b>Reira</b><span>CAKE</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#cakes" data-i18n="nav_cakes">Cakes</a>
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a class="pill" href="#order" data-i18n="nav_order">Order</a><button class="lang" id="langBtn" type="button" aria-label="Language">عربي</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow" data-i18n="hero_eye">Cakes &amp; sweets</div>
+      <h1 data-i18n="hero_h1">Soft, sweet cakes with a little <em>elegance</em></h1>
+      <p class="lead" data-i18n="hero_lead">Birthday cakes and tiny cakes, made pretty for your small celebrations.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#order" data-i18n="hero_cta1">Order a cake</a>
+        <a class="btn btn-ghost" href="#cakes" data-i18n="hero_cta2">See the cakes</a>
+      </div>
+    </div>
+    <div class="emblem">
+      <svg viewBox="0 0 300 380" role="img" aria-label="A swan inside a lace frame">
+        <ellipse class="e-dots" cx="150" cy="190" rx="136" ry="176"></ellipse>
+        <ellipse class="e-ring" cx="150" cy="190" rx="120" ry="160"></ellipse>
+        <ellipse class="e-in" cx="150" cy="190" rx="108" ry="148"></ellipse>
+        <g class="e-swan" transform="translate(66 106) scale(1.68)">
+          <path d="M12 70 C 26 90 66 92 86 66 C 70 70 54 66 46 56 C 34 62 22 64 12 70 Z" fill="currentColor"></path>
+          <path d="M48 58 C 28 48 32 22 52 22 C 60 22 66 26 66 32" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
+          <circle cx="66" cy="34" r="5" fill="currentColor"></circle>
+          <path d="M70 32 L82 37 L70 39 Z" fill="currentColor"></path>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <section id="cakes">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow" data-i18n="cakes_eye">The cakes</div>
+        <h2 data-i18n="cakes_h2">Pick your sweet</h2>
+        <p data-i18n="cakes_p">Choose your size and flavor, or tell us your own idea.</p>
+      </div>
+      <div class="menu">
+        <div class="mcol">
+          <h3 data-i18n="m_sizes">Cakes by size</h3>
+          <p class="mnote" data-i18n="m_desc">Round, soft and decorated your way.</p>
+          <ul class="mlist">
+            <li><span data-i18n="m_4">4 inch cake</span><span class="dots"></span><span class="mp" data-i18n="m_4p">55 SR</span></li>
+            <li><span data-i18n="m_5">5 inch cake</span><span class="dots"></span><span class="mp ask" data-i18n="m_ask">Price on request</span></li>
+            <li><span data-i18n="m_6">6 inch cake</span><span class="dots"></span><span class="mp ask" data-i18n="m_ask">Price on request</span></li>
+          </ul>
+        </div>
+        <div class="mcol">
+          <h3 data-i18n="m_flav">Flavors</h3>
+          <p class="mnote" data-i18n="m_flav_p">Pick one for your cake.</p>
+          <ul class="mlist">
+            <li data-i18n="m_choc">Chocolate</li>
+            <li data-i18n="m_van">Vanilla</li>
+            <li data-i18n="m_other">Something else? Write it in your order and we will send you the price.</li>
+          </ul>
+        </div>
+        <div class="mcol wide">
+          <h3 data-i18n="m_cust">Custom orders</h3>
+          <p class="mnote" data-i18n="m_cust_p">Your colors, your theme, your idea. We will make it pretty. The price depends on your idea.</p>
+        </div>
+      </div>
+      <div class="work">
+        <h3 data-i18n="w_h">See our work</h3>
+        <p data-i18n="w_p">See our latest cakes on Instagram and TikTok.</p>
+        <div class="cta-row">
+          <a class="btn btn-ghost" href="https://instagram.com/Reira.ca" target="_blank" rel="noopener" data-i18n="w_ig">Instagram</a>
+          <a class="btn btn-ghost" href="https://www.tiktok.com/@Reira.ca" target="_blank" rel="noopener" data-i18n="w_tt">TikTok</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow" data-i18n="how_eye">How it works</div>
+        <h2 data-i18n="how_h2">Three quick steps</h2>
+      </div>
+      <ol class="steps">
+        <li><span class="n">1</span><h3 data-i18n="s1_h">Choose</h3><p data-i18n="s1_p">Pick the cake, the size and the flavor.</p></li>
+        <li><span class="n">2</span><h3 data-i18n="s2_h">Send your order</h3><p data-i18n="s2_p">Use the form below, then paste the message to us.</p></li>
+        <li><span class="n">3</span><h3 data-i18n="s3_h">Enjoy</h3><p data-i18n="s3_p">We confirm the details and get baking.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pay">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow" data-i18n="pay_eye">Payment</div>
+        <h2 data-i18n="pay_h2">Pay the way you like</h2>
+        <p data-i18n="pay_p">Payment details are sent to you privately in chat after your order is confirmed. We never ask for card numbers on this page.</p>
+      </div>
+      <ul class="pay">
+        <li data-i18n="pay_cash">Cash</li>
+        <li data-i18n="pay_bank">Bank transfer</li>
+        <li>STC Pay</li>
+        <li data-i18n="pay_mada">Mada</li>
+        <li>Apple Pay</li>
+        <li data-i18n="pay_visa">Visa &amp; Mastercard</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="delivery">
+    <div class="wrap">
+      <div class="head">
+        <div class="eyebrow" data-i18n="del_eye">Location &amp; delivery</div>
+        <h2 data-i18n="del_h2">Baked in Abha</h2>
+        <p data-i18n="del_p">We are based in Abha. Delivery is available, and the delivery fee depends on how far you are.</p>
+      </div>
+      <ul class="pay">
+        <li data-i18n="del_loc">Location: Abha</li>
+        <li data-i18n="del_fee">Delivery: price depends on distance</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="order">
+    <div class="wrap order">
+      <div>
+        <div class="eyebrow" data-i18n="ord_eye">Order</div>
+        <div class="head" style="margin-top:8px;margin-bottom:0">
+          <h2 data-i18n="ord_h2">Write your order in 20 seconds</h2>
+          <p data-i18n="ord_p">Fill in the form and copy the message. Then paste it to us on WhatsApp or Instagram.</p>
+        </div>
+        <div class="contact">
+          <div><small data-i18n="c_wa">WhatsApp</small><a href="https://wa.me/966591709169" target="_blank" rel="noopener"><span>0591709169</span></a></div>
+          <div><small data-i18n="c_ig">Instagram</small><a href="https://instagram.com/Reira.ca" target="_blank" rel="noopener"><span>@Reira.ca</span></a></div>
+          <div><small data-i18n="c_tt">TikTok</small><a href="https://www.tiktok.com/@Reira.ca" target="_blank" rel="noopener"><span>@Reira.ca</span></a></div>
+        </div>
+      </div>
+      <form id="orderForm" autocomplete="off">
+        <fieldset>
+          <legend data-i18n="f_kind">What would you like?</legend>
+          <div class="chips">
+            <input type="radio" name="kind" id="k1" value="Birthday cake" checked><label for="k1" data-i18n="k1">Birthday cake</label>
+            <input type="radio" name="kind" id="k3" value="4 inch cake"><label for="k3" data-i18n="k3">4 inch cake</label>
+            <input type="radio" name="kind" id="k4" value="Custom order"><label for="k4" data-i18n="k4">Custom</label>
+          </div>
+        </fieldset>
+        <div class="row2">
+          <div><label class="l" for="when" data-i18n="f_when">Date needed</label><input type="date" id="when"></div>
+          <div><label class="l" for="who" data-i18n="f_who">Your name</label><input type="text" id="who" dir="auto" placeholder="Name" data-i18n-ph="ph_who"></div>
+        </div>
+        <div><label class="l" for="notes" data-i18n="f_notes">Colors, flavor, writing on the cake</label><textarea id="notes" dir="auto" placeholder="Example: lilac and blue, vanilla, name in script" data-i18n-ph="ph_notes"></textarea></div>
+        <div>
+          <label class="l" for="photo" data-i18n="f_photo">Photo of the look you want (optional)</label>
+          <input type="file" id="photo" accept="image/*">
+          <img id="thumb" class="thumb" alt="Preview of your chosen photo" hidden>
+          <p class="hint" data-i18n="hint">The photo stays on your phone. Send it to us in the chat together with your message.</p>
+        </div>
+        <div><label class="l" for="preview" data-i18n="f_msg">Your message</label><textarea id="preview" dir="auto" readonly></textarea></div>
+        <a class="btn btn-primary" id="waBtn" href="https://wa.me/966591709169" target="_blank" rel="noopener" data-i18n="wa_send">Send on WhatsApp</a>
+        <button class="btn btn-ghost" type="submit" id="copyBtn" data-i18n="copy">Copy my order</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Back to top"><b>Reira</b><span>CAKE</span></a>
+    <span>@Reira.ca</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var AR = {
+    m_sizes:'الكيك حسب المقاس', m_desc:'دائري وناعم ومزيّن على ذوقك.',
+    m_4:'كيك 4 إنش', m_5:'كيك 5 إنش', m_6:'كيك 6 إنش', m_4p:'55 ريال', m_ask:'السعر عند الطلب',
+    m_flav:'النكهات', m_flav_p:'اختر نكهة لكيكتك.', m_choc:'شوكولاتة', m_van:'فانيلا',
+    m_other:'تحب نكهة أخرى؟ اكتبها في طلبك وسنرسل لك السعر.',
+    m_cust:'طلبات خاصة', m_cust_p:'ألوانك وموضوعك وفكرتك. ونحن نجعلها جميلة. والسعر حسب فكرتك.',
+    c_tt:'تيك توك', w_h:'شاهد أعمالنا', w_p:'شاهد أحدث كيكاتنا على انستقرام وتيك توك.', w_ig:'انستقرام', w_tt:'تيك توك', wa_send:'أرسل على واتساب',
+    nav_cakes:'الكيك', nav_how:'كيف تطلب', nav_order:'اطلب',
+    hero_eye:'كيك وحلويات', hero_h1:'كيك ناعم وحلو مع لمسة <em>أناقة</em>',
+    hero_lead:'كيك أعياد ميلاد وكيك صغير، مصنوع بشكل جميل لاحتفالاتكم الصغيرة.',
+    hero_cta1:'اطلب كيكتك', hero_cta2:'شاهد الكيك',
+    cakes_eye:'الكيك', cakes_h2:'اختر حلاك', cakes_p:'اختر المقاس والنكهة، أو قل لنا فكرتك.',
+    t1_h:'كيك أعياد الميلاد', t1_p:'دائري وناعم ومزيّن على ذوقك. المقاسات: 4 أو 5 أو 6 إنش. النكهات: شوكولاتة أو فانيلا. تحب شيئًا آخر؟ اكتبه في طلبك وسنرسل لك السعر.',
+    t2_h:'كيك 4 إنش', t2_p:'55 ريال',
+    t3_h:'طلبات خاصة', t3_p:'ألوانك وموضوعك وفكرتك. ونحن نجعلها جميلة.',
+    how_eye:'كيف تطلب', how_h2:'ثلاث خطوات بسيطة',
+    s1_h:'اختر', s1_p:'اختر الكيكة والمقاس والنكهة.',
+    s2_h:'أرسل طلبك', s2_p:'استخدم النموذج أدناه، ثم الصق الرسالة وأرسلها لنا.',
+    s3_h:'استمتع', s3_p:'نؤكد التفاصيل ونبدأ الخبز.',
+    pay_eye:'الدفع', pay_h2:'ادفع بالطريقة التي تناسبك',
+    pay_p:'نرسل لك تفاصيل الدفع بشكل خاص في المحادثة بعد تأكيد طلبك. لا نطلب أرقام البطاقات أبدًا في هذه الصفحة.',
+    pay_cash:'كاش', pay_bank:'تحويل بنكي', pay_mada:'مدى', pay_visa:'فيزا وماستركارد',
+    del_eye:'الموقع والتوصيل', del_h2:'نخبز في أبها',
+    del_p:'موقعنا في أبها. التوصيل متوفر، وسعره يعتمد على بُعد المكان.',
+    del_loc:'الموقع: أبها', del_fee:'التوصيل: السعر حسب المسافة',
+    ord_eye:'الطلب', ord_h2:'اكتب طلبك في 20 ثانية',
+    ord_p:'املأ النموذج وانسخ الرسالة، ثم الصقها لنا في واتساب أو انستقرام.',
+    c_wa:'واتساب', c_ig:'انستقرام', f_kind:'ماذا تريد؟',
+    k1:'كيكة عيد ميلاد', k3:'كيك 4 إنش', k4:'طلب خاص',
+    f_when:'تاريخ الحاجة', f_who:'اسمك', f_notes:'الألوان والنكهة والكتابة على الكيكة',
+    f_photo:'صورة الشكل الذي تريده (اختياري)',
+    hint:'الصورة تبقى في جوالك. أرسلها لنا في المحادثة مع رسالتك.',
+    f_msg:'رسالتك', copy:'انسخ طلبي',
+    ph_who:'الاسم', ph_notes:'مثال: لافندر وأزرق، فانيلا، الاسم بخط جميل'
+  };
+  var KINDS = {'Birthday cake':'كيكة عيد ميلاد','4 inch cake':'كيك 4 إنش','Custom order':'طلب خاص'};
+  var lang = 'en';
+  var form = document.getElementById('orderForm');
+  var preview = document.getElementById('preview');
+  var status = document.getElementById('status');
+  var langBtn = document.getElementById('langBtn');
+  var els = document.querySelectorAll('[data-i18n]');
+  var phs = document.querySelectorAll('[data-i18n-ph]');
+  var EN = {}, ENPH = {};
+  els.forEach(function (el) { EN[el.getAttribute('data-i18n')] = el.innerHTML; });
+  phs.forEach(function (el) { ENPH[el.getAttribute('data-i18n-ph')] = el.getAttribute('placeholder'); });
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function build() {
+    var kind = form.querySelector('input[name="kind"]:checked').value;
+    var ar = lang === 'ar', lines;
+    if (ar) {
+      lines = ['مرحبًا Reira Cake! أرغب بطلب: ' + KINDS[kind] + '.'];
+      if (val('when')) lines.push('التاريخ المطلوب: ' + val('when') + '.');
+      if (val('who')) lines.push('الاسم: ' + val('who') + '.');
+      if (val('notes')) lines.push('التفاصيل: ' + val('notes'));
+    } else {
+      lines = ['Hi Reira Cake! I would like to order: ' + kind + '.'];
+      if (val('when')) lines.push('Date needed: ' + val('when') + '.');
+      if (val('who')) lines.push('Name: ' + val('who') + '.');
+      if (val('notes')) lines.push('Details: ' + val('notes'));
+    }
+    var photo = document.getElementById('photo');
+    if (photo.files && photo.files.length) lines.push(ar ? 'سأرسل لكم صورة التصميم المطلوب.' : 'I will send a photo of the design I want.');
+    preview.value = lines.join('\n');
+    document.getElementById('waBtn').href = 'https://wa.me/966591709169?text=' + encodeURIComponent(preview.value);
+    status.textContent = '';
+  }
+  function setLang(l) {
+    lang = l;
+    var ar = l === 'ar';
+    document.documentElement.lang = l;
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    els.forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      el.innerHTML = (ar && AR[k]) ? AR[k] : EN[k];
+    });
+    phs.forEach(function (el) {
+      var k = el.getAttribute('data-i18n-ph');
+      el.setAttribute('placeholder', (ar && AR[k]) ? AR[k] : ENPH[k]);
+    });
+    langBtn.textContent = ar ? 'English' : 'عربي';
+    try { localStorage.setItem('reira-lang', l); } catch (e) {}
+    build();
+  }
+  langBtn.addEventListener('click', function () { setLang(lang === 'ar' ? 'en' : 'ar'); });
+
+  form.addEventListener('input', build);
+  form.addEventListener('change', build);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = preview.value, ar = lang === 'ar';
+    function fallback() {
+      preview.focus(); preview.select();
+      status.textContent = ar ? 'حدد الرسالة أعلاه وانسخها، ثم الصقها لنا.' : 'Select and copy the message above, then paste it to us.';
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = ar ? 'تم النسخ. الصقه لنا في واتساب أو انستقرام.' : 'Copied. Paste it to us on WhatsApp or Instagram.';
+      }, fallback);
+    } catch (err) { fallback(); }
+  });
+  var thumb = document.getElementById('thumb');
+  var thumbUrl = null;
+  document.getElementById('photo').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (thumbUrl) { URL.revokeObjectURL(thumbUrl); thumbUrl = null; }
+    if (f && f.type.indexOf('image/') === 0) {
+      thumbUrl = URL.createObjectURL(f);
+      thumb.src = thumbUrl;
+      thumb.hidden = false;
+    } else {
+      thumb.removeAttribute('src');
+      thumb.hidden = true;
+    }
+  });
+  var saved = null;
+  try { saved = localStorage.getItem('reira-lang'); } catch (e) {}
+  var start = saved || (((navigator.language || '').toLowerCase().indexOf('ar') === 0) ? 'ar' : 'en');
+  if (start === 'ar') setLang('ar'); else build();
+})();
+</script>
+
+</body>
+</html>
